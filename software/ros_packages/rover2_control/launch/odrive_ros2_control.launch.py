@@ -160,7 +160,7 @@ def generate_launch_description():
         executable='iris_controller',
         name='iris_controller',
         parameters=[{
-            '~port': '/dev/ttyUSB0',
+            '~port': '/dev/rover/controller',
             '~hertz': 30
         }],
         **config

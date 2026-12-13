@@ -30,7 +30,7 @@ DEFAULT_IMU_TOPIC = "imu/data"
 DEFAULT_MAG_TOPIC = "imu/mag"
 IMU_HEADING_TOPIC = "imu/heading"
 
-DEFAULT_HERTZ = 10  # Changed from 1000 to reasonable rate
+DEFAULT_HERTZ = 100  # Changed from 1000 to reasonable rate
 
 IMU_IO_TIMEOUT_SEC = 1.0
 
@@ -73,7 +73,7 @@ class IMUNode(Node):
         self.imu_heading_topic = self.declare_parameter("imu_heading_topic", IMU_HEADING_TOPIC).value
         self.wait_time = 1.0 / self.declare_parameter('hertz', DEFAULT_HERTZ).value
         self.magnetic_declination = self.declare_parameter('magnetic_declination', 0.0).value
-        self.serial_path = self.declare_parameter('serial_path', '').value
+        self.serial_path = self.declare_parameter('serial_path', '/dev/ttyUSB0').value
 
         # Publishers
         self.imu_data_publisher = self.create_publisher(Imu, self.imu_data_topic, 10)
