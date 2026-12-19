@@ -1,9 +1,22 @@
 from launch import LaunchDescription
 from launch_ros.actions import Node
-from launch.actions import TimerAction
+from launch.actions import DeclareLaunchArgument, TimerAction
+from launch.conditions import UnlessCondition
+from launch.substitutions import LaunchConfiguration
 
 
 def generate_launch_description():
+    # sim:=true -> running against Gazebo: skip the hardware sensor nodes
+    # (rover_gazebo's gps_node/imu_node provide gps/fix and imu/data instead)
+    # and run the EKFs / navsat_transform on the Gazebo /clock.
+    sim = LaunchConfiguration('sim')
+    sim_arg = DeclareLaunchArgument(
+        'sim',
+        default_value='false',
+        description='Use with Gazebo: skip hardware sensor nodes and use sim time',
+    )
+    hardware_only = UnlessCondition(sim)
+
     config = {
         'emulate_tty': True,
         'output': 'screen',
@@ -11,6 +24,7 @@ def generate_launch_description():
     }
 
     return LaunchDescription([
+        sim_arg,
         Node(
             package='rover2_odometry',
             executable='imu08x',
@@ -19,6 +33,7 @@ def generate_launch_description():
                 'serial_path':'/dev/ttyUSB1', # set this paramater to an empty string for I2C
                 'magnetic_declination':14.37 # Magnetic declination in degrees
             }],
+            condition=hardware_only,
             **config
         ),
         # Node(
@@ -39,6 +54,7 @@ def generate_launch_description():
             package='rover2_odometry',
             executable='odrive_can_info',
             name='odrive_can_info',
+            condition=hardware_only,
             **config
         ),
 
@@ -46,6 +62,7 @@ def generate_launch_description():
             package='rover2_odometry',
             executable='GPSNode',
             name='RTK_GPS',
+            condition=hardware_only,
             **config
         ),
 
@@ -86,6 +103,7 @@ def generate_launch_description():
             name='ekf_node_odom',
             output='screen',
             parameters=[{
+                'use_sim_time': sim,
                 'print_diagnostics': True,
                 'debug': False,
                 'frequency': 30.0,
@@ -151,6 +169,7 @@ def generate_launch_description():
                 name='ekf_node_map',
                 output='screen',
                 parameters=[{
+                    'use_sim_time': sim,
                     'print_diagnostics': True,
                     'debug': False,
                     'publish_tf': True,
@@ -213,6 +232,7 @@ def generate_launch_description():
             name='navsat_transform',
             output='screen',
             parameters=[{
+                'use_sim_time': sim,
                 # Frequency and timing
                 'frequency': 30.0,
                 'delay': 3.0,

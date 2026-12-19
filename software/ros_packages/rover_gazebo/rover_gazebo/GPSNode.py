@@ -5,7 +5,6 @@ from sensor_msgs.msg import NavSatFix, NavSatStatus, Imu
 from robot_localization.srv import SetDatum
 from geographic_msgs.msg import GeoPoint
 from geometry_msgs.msg import PoseStamped, Pose, Quaternion
-import serial
 
 class GPSNode(Node):
     def __init__(self):
