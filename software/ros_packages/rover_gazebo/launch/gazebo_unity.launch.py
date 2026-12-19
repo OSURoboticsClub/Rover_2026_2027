@@ -197,6 +197,18 @@ def generate_launch_description():
         output="screen",
     )
 
+    # Localization (EKFs + navsat_transform). navsat_transform hosts the
+    # `datum` (SetDatum) service gps_node calls on its first fix.
+    odometry_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution([
+                FindPackageShare("rover2_odometry"),
+                "rover2_odometry_launch.py",
+            ])
+        ),
+        launch_arguments={"sim": "true"}.items(),
+    )
+
     rviz_node = Node(
         package="rviz2",
         executable="rviz2",
@@ -282,6 +294,7 @@ def generate_launch_description():
                 target_action=drive_controller_node,
                 on_exit=[
                     rover_arm_launch,
+                    odometry_launch,
                     gps_node,
                     imu_node,
                     rviz_node,
